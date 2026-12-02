@@ -1,14 +1,9 @@
 # Landing page sources
 
-- `railcore-solidcraft.webp` / `railcore-solidcraft@2x.webp` and the matching
-  `-mobile` variants: new real SolidCraft 0.44.1 viewport captures. Xvfb ran
-  at 3200 × 2000 with 192 dpi and the app at 2640 × 1680, using 2× UI scale.
-  The camera was zoomed and panned in the app; the printer occupies about
-  71% of the frame height, fully visible above the toolbar.
-  The native desktop 2× crop is `(512, 318, 2528, 1578)`, 2016 × 1260.
-  The mobile 2× crop is `(880, 318, 2160, 1578)`, 1280 × 1260.
-  1× variants are downsampled by half with Lanczos. All are high-quality
-  WebP (desktop quality 98 / 92, mobile 98 / 96), under 200 KB each.
+- `railcore-window.webp` / `railcore-window@2x.webp`: the full SolidCraft 0.53.0
+  window (1280 x 800 capture, 1x is a 640 x 400 downsample) with the converted
+  RailCore II 300ZL open and the whole printer in view. The window is
+  tilted by the page's CSS. The same pair is used on mobile.
 - `railcore-printer-{title,summary,tail,losses}-{light,dark}`, each with
   1× and `@2x` PNGs: fresh real whole-printer conversion captures at 2× UI
   scale. Title crop: `(64, 430, 920, 506)`. First two summary lines:
