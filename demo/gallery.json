@@ -3,8 +3,8 @@
     "id": "robot-arm",
     "title": "Robot arm",
     "source_app": "Fusion",
-    "what": "An assembly with joints you can drive.",
-    "stats": "41 parts · 39 joints",
+    "what": "An assembly with joints you can drive. This conversion contains no part history or sketch constraints.",
+    "stats": "41 parts · 36 drivable joints",
     "design": "designs/robot-arm.sc",
     "thumb": "demo/thumbs/robot-arm.png",
     "credit": {
@@ -12,7 +12,7 @@
       "licence": "MIT",
       "link": "https://github.com/Adriaeik/fusion2URDF"
     },
-    "hint": "In the full app, open Assemble > Drive Joints and turn the base, swing the shoulder, or bend the elbow."
+    "hint": "In the full app, open Assemble > Drive Joints and bend the elbow."
   },
   {
     "id": "railcore",
