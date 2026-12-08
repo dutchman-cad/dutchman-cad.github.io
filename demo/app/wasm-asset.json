@@ -1,7 +1,7 @@
 {
- "file": "solidcraft-web-953e8b0dff5dfdf2_bg.wasm",
- "version": "0.57.0",
- "sha256": "6e7fa7dc5e77cea601aa986131d56320866d85eb871f2a9b81443022cbc6404d",
- "size": 214300668,
- "url": "https://github.com/dutchman-cad/dutchman-cad.github.io/releases/download/web-0.57.0/solidcraft-web-953e8b0dff5dfdf2_bg.wasm"
+ "file": "solidcraft-web-689e8a48ff676e83_bg.wasm",
+ "version": "0.58.0",
+ "sha256": "8521c8c183de059550340796f717354b51575dc889fb0bcacfb07b83babf2961",
+ "size": 219674892,
+ "url": "https://github.com/dutchman-cad/dutchman-cad.github.io/releases/download/web-0.58.0/solidcraft-web-689e8a48ff676e83_bg.wasm"
 }
