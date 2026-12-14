@@ -23,8 +23,8 @@
   <meta name="twitter:image:alt" content="SolidCraft: open-source parametric CAD built in Rust">
   
 <script type="module">
-import init, * as bindings from './solidcraft-web-2bbfd8de08070eee.js';
-const wasm = await init({ module_or_path: './solidcraft-web-2bbfd8de08070eee_bg.wasm' });
+import init, * as bindings from './solidcraft-web-fd722b3587bff93c.js';
+const wasm = await init({ module_or_path: './solidcraft-web-fd722b3587bff93c_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -64,7 +64,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
   
   
   
-<link rel="modulepreload" href="./solidcraft-web-2bbfd8de08070eee.js" crossorigin="anonymous" integrity="sha384-slQ6hulwO9fRon8MUKsQe5UyiliDTfvL2GE1ffnV+Z8gDMMXjwrrn2c1jvoKxytA"><link rel="preload" href="./solidcraft-web-2bbfd8de08070eee_bg.wasm" crossorigin="anonymous" integrity="sha384-wlR39oc2hOKin1ruEhrRekL5QwUSMMblKwo6Eb6urDkMjfR0n9Xi1UHFGM9RI+iT" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="./solidcraft-web-fd722b3587bff93c.js" crossorigin="anonymous" integrity="sha384-1Ki1nnJgRF2rQKYeAZwnZqjJq8TqY3KuN+pYT1osQmJ6taVGP4Jeeyy7H1JpZIZv"><link rel="preload" href="./solidcraft-web-fd722b3587bff93c_bg.wasm" crossorigin="anonymous" integrity="sha384-2Kq1QmoMRON/pN+/g+FcuEvsie+lW6ncikMii2b6O8LjQqMny8o3xA+f/Yyfqs83" as="fetch" type="application/wasm"></head>
 <body>
   <canvas id="solidcraft_canvas"></canvas>
   <div id="solidcraft_loading" role="status"><img src="loading-logo.svg" alt=""><span class="sr-only">Loading SolidCraft&hellip;</span></div>
