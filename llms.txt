@@ -61,7 +61,7 @@ The source guidance below was checked against Dutchman main at 082ad08a6c24f11d2
 
 An add-in saves the open part or assembly as a SolidCraft `.sc` file with its feature history. It needs SolidCraft on the same computer. It's a preview: a feature it can't export exactly is refused by name.
 
-- Inventor (Windows 10 or newer; made for 2016, should also install on 2017 to 2024, 2025 and newer aren't supported yet): https://github.com/dutchman-cad/dutchman-export-inventor/releases/tag/v0.1.0-preview.2
+- Inventor (an early test that needs more testing with more Inventor versions; Windows 10 or newer; should install on 2016 to 2024, 2025 and newer aren't supported yet): https://github.com/dutchman-cad/dutchman-export-inventor/releases/tag/v0.1.0-preview.2
 
 ## Start here
 
