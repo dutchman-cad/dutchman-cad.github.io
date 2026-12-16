@@ -52,6 +52,7 @@
 .command-field{position:relative}.command-field textarea{padding-right:82px}
 .copy-command{position:absolute;right:6px;top:6px;min-width:32px;height:30px;display:flex;align-items:center;justify-content:center;padding:0 8px;border:1px solid var(--line);border-radius:3px;background:var(--wash);color:var(--ink);font:600 12px/1 system-ui,sans-serif;cursor:pointer}
 .copy-command:hover{border-color:var(--accent)}.copy-command:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.copy-command.confirmed svg{display:none}
+.steps{color:var(--muted);margin:0 0 16px;padding-left:20px}.steps li{margin-bottom:8px}.steps code{background:var(--wash);color:var(--ink);padding:2px 5px;border-radius:3px}.steps code.command{display:block;padding:8px 10px;margin:6px 0}.news article{min-width:0}.news article>p:has(+.steps){margin-bottom:12px}.news article .steps+p{margin-top:0}.plugins-note{margin:26px 0 0}
 @media(max-width:650px){.install-grid{grid-template-columns:minmax(0,1fr)}}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -122,6 +123,27 @@ footer .agent-guide{flex-basis:100%}footer .agent-guide a{margin-left:0}
     <p><a href="https://dutchmancad.xyz/demo/" target="_blank" rel="noopener">Try converted designs in SolidCraft’s browser demo.</a></p>
     <p>Self-host the browser converter or a watched folder: <a href="https://github.com/dutchman-cad/dutchman/blob/main/docs/docker.md" target="_blank" rel="noopener">Docker setup</a>.</p>
   </div>
+</section>
+<section class="section" id="export-plugins" aria-labelledby="export-plugins-title">
+  <div class="section-head"><h2 id="export-plugins-title">Export from inside Fusion or Inventor</h2><p>Your open design → a SolidCraft design with its feature history</p></div>
+  <div class="news">
+    <article><span class="tag">Preview</span><h3>Fusion add-in</h3><p>For Fusion on Windows, or on a Mac with Apple silicon.</p>
+      <ol class="steps">
+        <li>Download the zip for <a href="https://github.com/dutchman-cad/dutchman-export-fusion/releases/download/v0.1.0-preview.2/dutchman-export-fusion-0.1.0-preview.2-windows.zip">Windows</a> or <a href="https://github.com/dutchman-cad/dutchman-export-fusion/releases/download/v0.1.0-preview.2/dutchman-export-fusion-0.1.0-preview.2-macos.zip">Mac</a> and unzip it.</li>
+        <li>Open a terminal in that folder and run this on Windows:<code class="command">.\bin\dutchman-export-fusion.exe install-addin</code>or this on a Mac:<code class="command">xattr -dr com.apple.quarantine . &amp;&amp; ./bin/dutchman-export-fusion install-addin</code></li>
+        <li>In Fusion, open <strong>Utilities &gt; Add-Ins</strong>, select <strong>DutchmanExport</strong>, and press <strong>Run</strong>.</li>
+        <li>Open a design and choose <strong>Utilities &gt; Export to SolidCraft...</strong> Then open the <code>.sc</code> file it saves.</li>
+      </ol>
+      <p><a href="https://github.com/dutchman-cad/dutchman-export-fusion/releases/tag/v0.1.0-preview.2" target="_blank" rel="noopener">What exports, and what doesn’t yet ↗</a></p></article>
+    <article><span class="tag">Preview</span><h3>Inventor add-in</h3><p>For Inventor 2016 to 2024 on Windows. Inventor 2025 and newer aren’t supported yet.</p>
+      <ol class="steps">
+        <li>Close Inventor, download the <a href="https://github.com/dutchman-cad/dutchman-export-inventor/releases/download/v0.1.0-preview.2/dutchman-export-inventor-0.1.0-preview.2-windows.zip">Windows zip</a>, and unzip it.</li>
+        <li>Open PowerShell in that folder and run:<code class="command">powershell -ExecutionPolicy Bypass -File install.ps1</code></li>
+        <li>Start Inventor, open a part or assembly, and choose <strong>Export to SolidCraft</strong> on the <strong>Tools</strong> tab. Then open the <code>.sc</code> file it saves.</li>
+      </ol>
+      <p><a href="https://github.com/dutchman-cad/dutchman-export-inventor/releases/tag/v0.1.0-preview.2" target="_blank" rel="noopener">What exports, and what doesn’t yet ↗</a></p></article>
+  </div>
+  <p class="note plugins-note">Both are previews, and both need <a href="https://solidcraft.io" target="_blank" rel="noopener">SolidCraft</a> on the same computer. A feature they can’t export exactly is refused by name, never replaced by a guess. If you used preview.1, install this version and export your designs again.</p>
 </section>
 <section class="section" id="formats" aria-labelledby="formats-title">
   <div class="section-head"><h2 id="formats-title">What converts</h2><p>Your native files → <a href="https://solidcraft.io" target="_blank" rel="noopener">SolidCraft</a></p></div>
