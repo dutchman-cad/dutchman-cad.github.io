@@ -62,7 +62,7 @@ The source guidance below was checked against Dutchman main at 082ad08a6c24f11d2
 Two add-ins save the open design as a SolidCraft `.sc` file with its feature history. They need SolidCraft on the same computer. Both are previews: a feature they can't export exactly is refused by name.
 
 - Fusion (Windows, or a Mac with Apple silicon): https://github.com/dutchman-cad/dutchman-export-fusion/releases/tag/v0.1.0-preview.2
-- Inventor 2016 to 2024 (Windows; 2025 and newer aren't supported yet): https://github.com/dutchman-cad/dutchman-export-inventor/releases/tag/v0.1.0-preview.2
+- Inventor (Windows; made for 2016, should also install on 2017 to 2024, 2025 and newer aren't supported yet): https://github.com/dutchman-cad/dutchman-export-inventor/releases/tag/v0.1.0-preview.2
 
 ## Start here
 
