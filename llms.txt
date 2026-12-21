@@ -61,7 +61,7 @@ The source guidance below was checked against Dutchman main at 082ad08a6c24f11d2
 
 Two add-ins save the open design as a SolidCraft `.sc` file with its feature history. They need SolidCraft on the same computer. Both are previews: a feature they can't export exactly is refused by name.
 
-- Fusion (Windows, or a Mac with Apple silicon): https://github.com/dutchman-cad/dutchman-export-fusion/releases/tag/v0.1.0-preview.2
+- Fusion (Windows, or a Mac with Apple silicon): https://github.com/dutchman-cad/dutchman-export-fusion/releases/tag/v0.1.0-preview.10
 - Inventor (an early test that needs more testing with more Inventor versions; Windows 10 or newer; should install on 2016 to 2024, 2025 and newer aren't supported yet): https://github.com/dutchman-cad/dutchman-export-inventor/releases/tag/v0.1.0-preview.2
 
 ## Start here
@@ -101,5 +101,5 @@ Two add-ins save the open design as a SolidCraft `.sc` file with its feature his
 
 ## Other ways to help
 
-- [Fixture recipes](https://dutchmancad.xyz/fixtures/): Make known synthetic files in your CAD program. Join Discord and type /volunteer for a personal portal link; the latest recipe booklet PDF is linked in that portal.
+- [Fixture recipes](https://dutchmancad.xyz/fixtures/): We build the FreeCAD and Onshape sets; volunteers run the other programs. Join Discord and type /volunteer to help. The [recipe booklet v1.95, dated 2026-12-15](https://fixtures.dutchmancad.xyz/booklet.pdf) contains short recipes for known CAD test files.
 - [Stress corpus: take part](https://dutchmancad.xyz/stress-corpus/#take-part): Claim a batch and check results in SolidCraft and FreeCAD.
