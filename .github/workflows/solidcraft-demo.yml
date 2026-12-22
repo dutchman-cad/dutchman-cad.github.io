@@ -59,34 +59,17 @@ jobs:
       - name: Upload the web app's .wasm as a release asset
         if: steps.bump.outputs.version != '' && steps.load.outcome == 'success' && steps.gallery.outcome == 'success'
         run: scripts/upload_wasm_asset.sh
-      - name: Open the pull request
+      # One pull request per version, updated by later runs; older ones are closed (scripts/demo_pr.sh).
+      - name: Open or update the pull request
         if: steps.bump.outputs.version != ''
         env:
           VERSION: ${{ steps.bump.outputs.version }}
           LOAD: ${{ steps.load.outcome }}
           GALLERY: ${{ steps.gallery.outcome }}
-        run: |
-          branch="demo-solidcraft-$VERSION-$GITHUB_RUN_ID"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
-          git add demo
-          git commit --allow-empty -m "Demo: SolidCraft $VERSION web app"
-          git push origin "$branch"
-          if [ "$LOAD" = success ] && [ "$GALLERY" = success ]; then
-            printf 'Replaces demo/app with solidcraft-web-%s.zip; its .wasm is the release asset web-%s (demo/app/wasm-asset.json). All embedded designs except the heavy ones opened in it (scripts/check_demo_load.mjs); gallery check passed.\n' "$VERSION" "$VERSION" > "$RUNNER_TEMP/body.md"
-            url=$(gh pr create --base main --head "$branch" --title "Demo: SolidCraft $VERSION web app" --body-file "$RUNNER_TEMP/body.md")
-            # The live site serves the .wasm through the Cloudflare Worker; merge only once it is deployed with that route.
-            if curl -fsSI https://dutchmancad.xyz/demo/ | grep -qi '^x-site-worker: 2'; then
-              gh pr merge "$url" --squash --delete-branch
-            else
-              echo "::warning::the dutchmancad.xyz Worker does not serve the web app's .wasm yet (see .worker/README.md); left $url open"
-            fi
-          else
-            { printf 'The SolidCraft %s web app did not pass its checks, so this is a draft and is not merged.\n\n```\n' "$VERSION"; grep -E '^(FAIL|[0-9]+ design)' "$RUNNER_TEMP/load.log" || true; printf 'gallery check: %s\n```\n' "$GALLERY"; } > "$RUNNER_TEMP/body.md"
-            gh pr create --draft --base main --head "$branch" --title "Demo: SolidCraft $VERSION web app (checks failed)" --body-file "$RUNNER_TEMP/body.md"
-            exit 1
-          fi
+        run: scripts/demo_pr.sh open
+      - name: Close pull requests the merged demo has passed
+        if: steps.bump.outputs.version == ''
+        run: scripts/demo_pr.sh close "$(python3 -c "import json;print(json.load(open('demo/app/build.json'))['version'].split('-')[0])")"
       - uses: actions/upload-artifact@v4
         if: always() && steps.bump.outputs.version != ''
         with:
