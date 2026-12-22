@@ -20,7 +20,8 @@ permissions:
 concurrency: solidcraft-demo
 jobs:
   bump:
-    if: github.event.schedule != '43 3 * * *' && !inputs.live
+    # main only: the pull request below merges what is checked out into main.
+    if: github.ref == 'refs/heads/main' && github.event.schedule != '43 3 * * *' && !inputs.live
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

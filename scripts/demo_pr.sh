@@ -9,7 +9,18 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 bot=41898282+github-actions[bot]@users.noreply.github.com
 
-# Closes this repository's own demo pull requests for versions up to $1, except branch $2.
+# Whether every commit of pull request $1 was both written and committed by the workflow.
+only_bot_commits() {
+  local commits line
+  commits=$(gh api "repos/{owner}/{repo}/pulls/$1/commits" --paginate \
+    --jq '.[] | "\(.commit.author.email) \(.commit.committer.email)"') || return 1
+  while read -r line; do
+    [ "$line" = "$bot $bot" ] || return 1
+  done <<<"$commits"
+}
+
+# Closes this repository's own demo pull requests for versions up to $1, except branch $2. One with a
+# commit added by hand stays open, and so does its branch.
 close_superseded() {
   local limit=$1 keep=${2:-} url ref v list
   list=$(gh pr list --state open --limit 200 --json url,headRefName,isCrossRepository,author \
@@ -20,6 +31,10 @@ close_superseded() {
     v=${ref#demo-solidcraft-}
     v=${v%%-*} # branches from before one-per-version end in a run id
     [ "$(printf '%s\n%s\n' "$v" "$limit" | sort -V | tail -1)" = "$limit" ] || continue
+    if ! only_bot_commits "${url##*/}"; then
+      echo "::warning::$url has commits that are not the workflow's (or they could not be read); left open"
+      continue
+    fi
     gh pr close "$url" --delete-branch --comment "Superseded: SolidCraft $limit replaces this update." ||
       echo "::warning::could not close $url"
   done <<<"$list"
@@ -27,10 +42,17 @@ close_superseded() {
 
 open_pr() {
   local branch="demo-solidcraft-$VERSION" title body="$RUNNER_TEMP/body.md" found url= draft= passed=
-  # A commit someone added to the draft (a fix by hand) is not overwritten.
-  if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
-    git fetch --quiet --depth 1 origin "$branch"
-    if [ "$(git log -1 --format=%ae FETCH_HEAD)" != "$bot" ]; then
+  local ref="refs/heads/$branch" remote sha= status=0
+  # A commit someone added to the draft, or amended or rebased (a fix by hand), is not overwritten.
+  remote=$(git ls-remote --exit-code origin "$ref") || status=$?
+  case $status in
+    0) sha=${remote%%[[:space:]]*} ;;
+    2) ;; # no such branch
+    *) echo "::error::could not look up $branch" >&2; return 1 ;;
+  esac
+  if [ -n "$sha" ]; then
+    git fetch --quiet --depth 1 origin "$ref"
+    if [ "$(git log -1 --format='%ae %ce' "$sha")" != "$bot $bot" ]; then
       echo "::warning::$branch has a commit that is not the workflow's; left as it is"
       return 1
     fi
@@ -40,7 +62,8 @@ open_pr() {
   git checkout -q -B "$branch"
   git add demo
   git commit -q --allow-empty -m "Demo: SolidCraft $VERSION web app"
-  git push --force origin "$branch"
+  # Only over the commit looked at above (an empty sha: the branch must still not exist).
+  git push --force-with-lease="$ref:$sha" origin "$branch"
 
   if [ "$LOAD" = success ] && [ "$GALLERY" = success ]; then
     passed=1
@@ -70,7 +93,7 @@ open_pr() {
   [ -n "$passed" ] || return 1
   # The live site serves the .wasm through the Cloudflare Worker; merge only once it is deployed with that route.
   if curl -fsSI https://dutchmancad.xyz/demo/ | grep -qi '^x-site-worker: 2'; then
-    gh pr merge "$url" --squash --delete-branch
+    gh pr merge "$url" --squash --delete-branch --match-head-commit "$(git rev-parse HEAD)"
   else
     echo "::warning::the dutchmancad.xyz Worker does not serve the web app's .wasm yet (see .worker/README.md); left $url open"
   fi

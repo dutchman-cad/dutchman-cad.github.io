@@ -53,6 +53,35 @@ class Patch(unittest.TestCase):
         self.assertEqual(before, [(app / n).read_bytes() for n in ('index.html', 'build.json', 'sw.js')])
         self.assertFalse(patch(self.app('<head></head>')))
 
+    def test_other_spellings_of_the_tags(self):
+        links = ["<link href='./app.js' data-x='>' REL='modulepreload'>",
+                 '<link\n  crossorigin\n  href=./app.js\n  rel=modulepreload />']
+        for script in ('<script async type="module">', "<script nonce='a>b' type = 'module' src=./app.js>",
+                       '<SCRIPT TYPE=module>'):
+            for link in links:
+                app = self.app(f'<head>\n{script}</script>\n{link}</head>\n')
+                self.assertTrue(patch(app), (script, link))
+                text = (app / 'index.html').read_text()
+                self.assertLess(text.index(link), text.index(script))
+
+    def test_a_link_between_two_scripts_moves_before_both(self):
+        app = self.app(f'<script type="module" src="a.js"></script>{LINK}<script type="module"></script>')
+        self.assertTrue(patch(app))
+        self.assertTrue((app / 'index.html').read_text().startswith(LINK))
+
+    def test_comments_and_other_links_are_left_alone(self):
+        for html in (f'<!-- <script type="module"> -->{LINK}<script type="module"></script>',
+                     f'<script type="module"></script><!-- {LINK} -->',
+                     '<script type="module"></script><link rel="preload" href="a.wasm">'):
+            self.assertFalse(patch(self.app(html)), html)
+
+    def test_a_link_without_a_module_script_stops_the_bump(self):
+        for html in (LINK, f'<script src="a.js"></script>{LINK}', f'<script data-type="module"></script>{LINK}'):
+            app = self.app(html)
+            with self.assertRaises(SystemExit, msg=html):
+                patch(app)
+            self.assertEqual((app / 'index.html').read_text(), html)
+
     def test_a_list_that_does_not_match_stops_the_bump(self):
         app = self.app(HTML)
         (app / 'sw.js').write_text('nothing')

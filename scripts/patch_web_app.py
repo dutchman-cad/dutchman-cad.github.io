@@ -7,7 +7,8 @@ with different integrity metadata", and the import is not checked against the ha
 in front of the script. build.json and sw.js list index.html's size and SHA-256 (the service worker
 rejects a file that differs), so both are updated, under a new build version.
 
-Usage: patch_web_app.py [APP_DIR]. Does nothing when the link already comes first or is absent.
+Usage: patch_web_app.py [APP_DIR]. Does nothing when the links already come first or there are none.
+Fails when the page has a modulepreload link it cannot put before every module script.
 """
 import hashlib
 import json
@@ -15,21 +16,39 @@ import pathlib
 import re
 import sys
 
-LINK = re.compile(r'<link rel="modulepreload"[^>]*>')
-SCRIPT = '<script type="module">'
+# A whole tag, with any attributes; a ">" inside a quoted value does not end it.
+TAG = r"""<%s\b(?:[^>"']|"[^"]*"|'[^']*')*>"""
+LINK = re.compile(TAG % 'link', re.I)
+SCRIPT = re.compile(TAG % 'script', re.I)
+PRELOAD = re.compile(r"""(?<![\w-])rel\s*=\s*["']?modulepreload(?![\w-])""", re.I)
+MODULE = re.compile(r"""(?<![\w-])type\s*=\s*["']?module(?![\w-])""", re.I)
+
+
+def tags(html):
+    """The modulepreload links and the module scripts outside comments, as matches in `html`."""
+    bare = re.sub(r'<!--.*?-->', lambda m: ' ' * len(m[0]), html, flags=re.S)
+    links = [m for m in LINK.finditer(bare) if PRELOAD.search(m[0])]
+    return links, [m for m in SCRIPT.finditer(bare) if MODULE.search(m[0])]
 
 
 def reorder(html):
-    """The page with every modulepreload link before the first inline module script."""
-    script = html.find(SCRIPT)
-    if script < 0:
+    """The page with every modulepreload link before the first module script."""
+    links, scripts = tags(html)
+    if not links:
         return html
-    late = [m for m in LINK.finditer(html) if m.start() > script]
+    if not scripts:
+        raise SystemExit('patch_web_app: index.html has a modulepreload link but no module script was found')
+    first = scripts[0].start()
+    late = [m for m in links if m.start() > first]
     if not late:
         return html
     for m in reversed(late):
         html = html[:m.start()] + html[m.end():]
-    return html[:script] + ''.join(m.group(0) + '\n' for m in late) + html[script:]
+    html = html[:first] + ''.join(m[0] + '\n' for m in late) + html[first:]
+    links, scripts = tags(html)
+    if any(m.start() > scripts[0].start() for m in links):
+        raise SystemExit('patch_web_app: a modulepreload link still follows a module script')
+    return html
 
 
 def relist(text, old, new):
