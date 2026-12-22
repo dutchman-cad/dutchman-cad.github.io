@@ -13,6 +13,6 @@ jobs:
         with:
           lfs: false
       - run: python3 scripts/check_gallery.py
-      - run: python3 -m unittest test_solidcraft_current
+      - run: python3 -m unittest test_solidcraft_current test_patch_web_app test_bump_web_app test_demo_pr
         working-directory: scripts
       - run: cd .worker && npm test

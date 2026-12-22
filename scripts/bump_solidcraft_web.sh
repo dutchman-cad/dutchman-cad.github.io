@@ -28,6 +28,8 @@ gh release download "v$latest" -R tangency-labs/solidcraft -p "solidcraft-web-$l
 unzip -q "$tmp/solidcraft-web-$latest.zip" -d "$tmp/x"
 rm -rf demo/app
 cp -r "$tmp/x/solidcraft-web-$latest" demo/app
+# Load-order fix for index.html, with build.json and sw.js kept matching (see the script).
+python3 scripts/patch_web_app.py demo/app
 python3 - "$latest" <<'PY'
 import json, sys, glob, os
 v = sys.argv[1]
