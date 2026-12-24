@@ -52,7 +52,7 @@ dutchman doctor ./my-designs --out checked</code></pre>
     <p>Every conversion shows you what it lost. Nothing is sent to us unless you send it. Choose the route that suits you:</p>
     <ul class="report-options">
       <li><strong>Private DM.</strong> Message Dutchy on <a href="https://discord.gg/yTcseBEdeu" target="_blank" rel="noopener">Discord</a>. If you choose to send a design of your own that you have the right to share, send its STEP export too. Files sent this way are private by default and used only to fix the converter.</li>
-      <li><strong>Anonymous report.</strong> Run the command below, review <code>report-anon.json</code>, then choose whether to share it. It contains counts and causes, without file names, paths or geometry.</li>
+      <li><strong>Anonymous report.</strong> Run the command below, review <code>report-anon.json</code>, then choose whether to share it. It contains counts and causes, without file names, paths or models. A message can still quote single measurements from your design, so read the report before you share it.</li>
       <li><strong>GitHub issue.</strong> Open <a href="https://github.com/dutchman-cad/dutchman/issues/new?template=file-did-not-convert.yml" target="_blank" rel="noopener">A file didn’t convert</a>, or use the <a href="https://github.com/dutchman-cad/dutchman/issues/new/choose" target="_blank" rel="noopener">Library test report form</a> for a batch. File one issue per distinct cause, with the reviewed anonymous report.</li>
     </ul>
     <pre><code>dutchman convert-all --out-dir converted --report-anon report-anon.json &lt;files&gt;</code></pre>
