@@ -1,6 +1,6 @@
 # Converted design gallery
 
-Serve the repository with a static HTTP server (for example, `python3 -m http.server 8000`) and open `/demo/`. No build step, external scripts, or fonts are needed. `gallery.json` is the single entry list for both the gallery and viewer. The SolidCraft web build lives in `app/`: SolidCraft 0.71.0's `solidcraft-web-0.71.0.zip` release asset (the pages read the version from `app/build.json`), with its licence and notice files. `scripts/patch_web_app.py` makes one change after unpacking: the `modulepreload` link in `index.html` moves before the script that imports the same file (and `build.json` and `sw.js` list the new hash). Gallery updates do not require editing it.
+Serve the repository with a static HTTP server (for example, `python3 -m http.server 8000`) and open `/demo/`. No build step, external scripts, or fonts are needed. `gallery.json` is the single entry list for both the gallery and viewer. The SolidCraft web build lives in `app/`: SolidCraft 0.72.0's `solidcraft-web-0.72.0.zip` release asset (the pages read the version from `app/build.json`), with its licence and notice files. `scripts/patch_web_app.py` makes one change after unpacking: the `modulepreload` link in `index.html` moves before the script that imports the same file (and `build.json` and `sw.js` list the new hash). Gallery updates do not require editing it.
 
 ## Add a design
 
