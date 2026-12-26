@@ -22,10 +22,10 @@
   <meta name="twitter:image" content="https://docs.solidcraft.io/og.png">
   <meta name="twitter:image:alt" content="SolidCraft: open-source parametric CAD built in Rust">
   
-<link rel="modulepreload" href="./solidcraft-web-4ad4b4956561ea56.js" crossorigin="anonymous" integrity="sha384-Vl4uko0SAG1Qtz1i8hRmEEbOy8tDDfwkIfH8Oa5VVo+t9kU6afisGHxT+mBy8IBR">
+<link rel="modulepreload" href="./solidcraft-web-b26c43c5e0a16b7e.js" crossorigin="anonymous" integrity="sha384-Ru+hCuTa9F6pGcDb22skmMXn6c4uGxfVVrlVIxUf6wDThwdSDAVXYdgkrwF/2oGP">
 <script type="module">
-import init, * as bindings from './solidcraft-web-4ad4b4956561ea56.js';
-const wasm = await init({ module_or_path: './solidcraft-web-4ad4b4956561ea56_bg.wasm' });
+import init, * as bindings from './solidcraft-web-b26c43c5e0a16b7e.js';
+const wasm = await init({ module_or_path: './solidcraft-web-b26c43c5e0a16b7e_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -53,6 +53,33 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
   
   
   
+  <script>
+    // A script of this page that doesn't arrive (a dropped connection, or an old copy of the
+    // page just after an update) gives no error that `fail` below sees, and the loading screen would
+    // stand still. Reload once in this tab, which also asks for a newer page; then say so.
+    // Only for the app's own script, which is written into the page and so has no `src`: another
+    // one, such as a browser extension's, says nothing about the app.
+    (() => {
+      const key = "solidcraft.reloaded-for-files";
+      let reloading = false;
+      addEventListener("error", (e) => {
+        if (reloading || window.wasmBindings || !(e.target instanceof HTMLScriptElement) || e.target.src) return;
+        try {
+          if (!sessionStorage.getItem(key)) {
+            sessionStorage.setItem(key, "1");
+            reloading = true;
+            setTimeout(() => { if (!window.wasmBindings) location.reload(); }, 1000);
+            return;
+          }
+        } catch {}
+        const bar = document.getElementById("solidcraft_progress"), text = document.getElementById("solidcraft_progress_text");
+        if (!text) return;
+        if (bar) bar.hidden = true;
+        text.textContent = "Some files didn\u2019t arrive. Check your connection, then reload the page.";
+      }, true);
+      addEventListener("TrunkApplicationStarted", () => { try { sessionStorage.removeItem(key); } catch {} });
+    })();
+  </script>
   <link rel="stylesheet" href="./loading-d8490205ed434ff5.css" integrity="sha384-S5EvFvZ+eTV5nAAnxtqARBnt1qgmxz8h+kLXS6dezMfKKsnMBiOTxRd1Ej0kBcGF"/>
   
   <!-- Installable as an app (manifest.webmanifest); the icons are the Linux exports of the app mark. -->
@@ -71,7 +98,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
   
   
   
-<link rel="preload" href="./solidcraft-web-4ad4b4956561ea56_bg.wasm" crossorigin="anonymous" integrity="sha384-++lA0pEWC2m/YibAYPxCF+9q/XAfG3ij/EqazBy1vrB7pUjim6yPPfOH277IW58A" as="fetch" type="application/wasm"></head>
+<link rel="preload" href="./solidcraft-web-b26c43c5e0a16b7e_bg.wasm" crossorigin="anonymous" integrity="sha384-bg71AVEKo0UBmkLKVoarZLRFqCN5rIDIS7lmlb3u4t7IxuEzwhxbe2b3xrbgcGkN" as="fetch" type="application/wasm"></head>
 <body>
   <canvas id="solidcraft_canvas"></canvas>
   <div id="solidcraft_loading">
