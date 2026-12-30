@@ -40,7 +40,11 @@ On small screens (a viewport up to 700 px wide, or a touch screen up to 1000 px 
 
 ## Add a social card
 
-Add a `card` object with `title`, `line`, and `credit` strings to the design's gallery entry. Run `python3 scripts/make_design_cards.py` from the repository root with SolidCraft CLI and headless Chromium installed. For a download-only design, pass a local source, such as `--source voron-2-4=/path/to/voron-2-4r2.sc`; the source stays outside the site. Use `--snapshot <id>=/path/to/render.png` to reuse a render at least 1600 pixels in each dimension. Inspect `demo/d/<id>/og.png`, run `python3 scripts/check_gallery.py`, and share `/demo/d/<id>/`. The static page supplies the social tags and forwards visitors to the viewer. The gallery uses this link for designs with cards.
+Add a `card` object with `title`, `line`, and `credit` strings to the design's gallery entry. An optional `view` names the side to draw (`front`, `left`, and so on; the default is `iso`). Run `python3 scripts/make_design_cards.py` from the repository root with SolidCraft CLI, Node with Playwright, and headless Chromium installed; set `PLAYWRIGHT_MODULE` to Playwright's `index.mjs` if Node doesn't find it. Add `--only <id>` to draw one card and leave the others as they are. For a download-only design, pass a local source, such as `--source voron-2-4=/path/to/voron-2-4r2.sc`; the source stays outside the site. Use `--snapshot <id>=/path/to/render.png` to reuse a render at least 1600 pixels in each dimension. Inspect `demo/d/<id>/og.png`, run `python3 scripts/check_gallery.py`, and share `/demo/d/<id>/`. The static page supplies the social tags and forwards visitors to the viewer. The gallery uses this link for designs with cards.
+
+The same script draws the cards for `/contribute/` and `/donate/` (`--only contribute`, `--only donate`). Their text is in `PAGES` in the script, and the title comes from the page's `og:title`. Draw the card again after changing either.
+
+Every page about one thing needs its own card: an `og.png` beside its `index.html`, with the social tags that name it. `scripts/check_gallery.py` reports a page without one. The few pages that may go without are listed in `GENERAL_PICTURE` in `scripts/check_page_cards.py`.
 
 ## Current conversions
 
