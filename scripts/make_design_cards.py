@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Build static social pages and 1200 × 630 cards for gallery entries.
+"""Build static social pages and 1200 × 630 cards for gallery entries, and the
+cards for the site's own pages listed in PAGES.
 
-Requires Python's standard library, solidcraft-cli, and headless Chromium.
+Requires Python's standard library, solidcraft-cli (designs only), Node with
+Playwright, and headless Chromium. --only NAME draws just the named cards.
 Local source overrides use --source ID=/path/to/design.sc; source files are
 only read, and are never copied into the site.
 """
@@ -16,9 +18,31 @@ import struct
 import subprocess
 import tempfile
 
+from check_page_cards import page_tags
+
 ROOT = Path(__file__).resolve().parent.parent
 DEMO = ROOT / "demo"
 SITE = "https://dutchmancad.xyz/demo/"
+# Pages with a card but no design. The title comes from the page's own og:title.
+PAGES = {
+    "contribute": {
+        "line": "From trying your own files to opening a pull request.",
+        "steps": ("Use it", "Report it", "Diagnose it", "Fix it"),
+    },
+    "donate": {
+        "line": "If Dutchman has saved you time, a donation helps keep it going. Entirely voluntary.",
+    },
+}
+STYLE = '''html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f4f5f3;color:#1d2321;font-family:system-ui,sans-serif}
+.bar{position:absolute;inset:0 auto 0 0;width:14px;background:#1f6f5c}
+.label{position:absolute;left:60px;top:64px;font:24px monospace;color:#1f6f5c}
+h1{position:absolute;left:60px;top:110px;width:570px;margin:0;font-size:58px;line-height:1.2;font-weight:700;letter-spacing:-.5px}
+.line{position:absolute;left:60px;top:302px;width:470px;margin:0;font-size:28px;line-height:1.3;color:#3d4743}
+.credit{position:absolute;left:60px;bottom:48px;width:550px;margin:0;font-size:20px;line-height:1.35;color:#63716c}
+'''
+PLACE_LINE = '''document.querySelector('.line').style.top =
+  (document.querySelector('h1').getBoundingClientRect().bottom + 54) + 'px';
+'''
 
 
 def chromium_path():
@@ -66,13 +90,7 @@ def artwork(entry, snapshot):
     # Keep JSON safe inside an HTML script, even when a title contains markup.
     payload = payload.replace("<", "\\u003c")
     return '''<!doctype html><html><head><meta charset="utf-8"><style>
-html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f4f5f3;color:#1d2321;font-family:system-ui,sans-serif}
-.bar{position:absolute;inset:0 auto 0 0;width:14px;background:#1f6f5c}
-.label{position:absolute;left:60px;top:64px;font:24px monospace;color:#1f6f5c}
-h1{position:absolute;left:60px;top:110px;width:570px;margin:0;font-size:58px;line-height:1.2;font-weight:700;letter-spacing:-.5px}
-.line{position:absolute;left:60px;top:302px;width:470px;margin:0;font-size:28px;line-height:1.3;color:#3d4743}
-.credit{position:absolute;left:60px;bottom:48px;width:550px;margin:0;font-size:20px;line-height:1.35;color:#63716c}
-canvas{position:absolute;left:630px;top:45px;width:520px;height:540px}
+''' + STYLE + '''canvas{position:absolute;left:630px;top:45px;width:520px;height:540px}
 </style></head><body><div class="bar"></div><div class="label">dutchman cad · demo</div>
 <h1></h1><p class="line"></p><p class="credit"></p><canvas width="1040" height="1080"></canvas>
 <script>
@@ -80,9 +98,7 @@ const card = ''' + payload + ''';
 document.querySelector('h1').textContent = card.title;
 document.querySelector('.line').textContent = card.line;
 document.querySelector('.credit').textContent = card.credit;
-document.querySelector('.line').style.top =
-  (document.querySelector('h1').getBoundingClientRect().bottom + 54) + 'px';
-const image = new Image();
+''' + PLACE_LINE + '''const image = new Image();
 image.onload = async () => {
   const source = document.createElement('canvas');
   source.width = image.width; source.height = image.height;
@@ -115,10 +131,47 @@ image.src='data:image/png;base64,'+card.image;
 </script></body></html>'''
 
 
+def page_artwork(name):
+    card = PAGES[name]
+    title = page_tags(ROOT / name / "index.html").get("og:title")
+    if not title:
+        raise ValueError(f"{name}/index.html has no og:title; add one, then draw the card again")
+    if "steps" in card:
+        picture = "<ol>" + "".join(
+            f"<li><b>{number}</b>{html.escape(step)}</li>" for number, step in enumerate(card["steps"], 1)
+        ) + "</ol>"
+    else:
+        ship = base64.b64encode((ROOT / "favicon.svg").read_bytes()).decode("ascii")
+        picture = f'<img alt="" src="data:image/svg+xml;base64,{ship}">'
+    return '''<!doctype html><html><head><meta charset="utf-8"><style>
+''' + STYLE + '''ol{position:absolute;left:720px;top:95px;width:400px;margin:0;padding:0;list-style:none}
+li{display:flex;align-items:center;height:80px;margin-bottom:40px;font-size:36px;font-weight:600}
+li b{display:grid;place-items:center;width:80px;height:80px;margin-right:28px;border-radius:50%;background:#1f6f5c;color:#fff;font-size:34px}
+img{position:absolute;left:720px;top:135px;width:360px;height:360px}
+</style></head><body><div class="bar"></div><div class="label">dutchman cad · ''' + name + f'''</div>
+<h1>{html.escape(title)}</h1><p class="line">{html.escape(card["line"])}</p><p class="credit">dutchmancad.xyz/{name}</p>{picture}
+<script>
+''' + PLACE_LINE + '''Promise.all([document.fonts.ready, ...[...document.images].map(image => image.decode())])
+  .then(() => { document.body.dataset.ready='true'; });
+</script></body></html>'''
+
+
+def draw(chrome, name, markup, work, dest):
+    art, output = work / "card.html", work / "og.png"
+    art.write_text(markup, encoding="utf-8")
+    driver = Path(__file__).with_name("card_shot.mjs")
+    result = subprocess.run(["node", str(driver), chrome, art.as_uri(), str(output)], capture_output=True, text=True, timeout=120)
+    if result.returncode or not output.is_file():
+        raise ValueError(f"{name}: the card was not drawn; check that Node finds Playwright (or set PLAYWRIGHT_MODULE)\n{result.stderr.strip()}")
+    dest.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(output, dest / "og.png")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", action="append", default=[], metavar="ID=PATH", help="local design source override")
     parser.add_argument("--snapshot", action="append", default=[], metavar="ID=PATH", help="reuse a high-resolution snapshot")
+    parser.add_argument("--only", action="append", default=[], metavar="NAME", help="draw only this design id or page")
     parser.add_argument("--cli", default=shutil.which("solidcraft-cli") or str(Path.home() / ".local/bin/solidcraft-cli"))
     parser.add_argument("--chromium", help="Chromium executable")
     args = parser.parse_args()
@@ -132,8 +185,17 @@ def main():
     try:
         chrome = args.chromium or chromium_path()
         entries = json.loads((DEMO / "gallery.json").read_text(encoding="utf-8"))
+        known = {entry["id"] for entry in entries if "card" in entry} | set(PAGES)
+        if unknown := sorted(set(args.only) - known):
+            raise ValueError(f"no card for {', '.join(unknown)}; choose from {', '.join(sorted(known))}")
+        for name in PAGES:
+            if args.only and name not in args.only:
+                continue
+            with tempfile.TemporaryDirectory(prefix="page-card-") as work:
+                draw(chrome, name, page_artwork(name), Path(work), ROOT / name)
+            print(f"Wrote {name}/og.png", flush=True)
         for entry in entries:
-            if "card" not in entry:
+            if "card" not in entry or (args.only and entry["id"] not in args.only):
                 continue
             name = entry["id"]
             if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
@@ -151,20 +213,12 @@ def main():
                     if source is None or not source.is_file():
                         raise ValueError(f"{name}: supply --source {name}=/path/to/design.sc")
                     print(f"Rendering {name}", flush=True)
-                    subprocess.run([args.cli, "snapshot", "--in", str(source), "--out", str(shot), "--width", "1800", "--height", "2000", "--view", "iso", "--no-grid", "--no-axes"], check=True, timeout=1200)
+                    subprocess.run([args.cli, "snapshot", "--in", str(source), "--out", str(shot), "--width", "1800", "--height", "2000", "--view", entry["card"].get("view", "iso"), "--no-grid", "--no-axes"], check=True, timeout=1200)
                 header = shot.read_bytes()[:24]
                 if header[:8] != b"\x89PNG\r\n\x1a\n" or min(struct.unpack(">II", header[16:24])) < 1200:
                     raise ValueError(f"{name}: snapshot must be a PNG at least 1200 pixels in each dimension")
-                art = work / "card.html"
-                art.write_text(artwork(entry, shot), encoding="utf-8")
-                output = work / "og.png"
-                driver = Path(__file__).with_name("card_shot.mjs")
-                subprocess.run(["node", str(driver), chrome, art.as_uri(), str(output)], check=True, capture_output=True, text=True, timeout=120)
-                if not output.is_file():
-                    raise ValueError(f"{name}: card rendering did not finish")
                 dest = DEMO / "d" / name
-                dest.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(output, dest / "og.png")
+                draw(chrome, name, artwork(entry, shot), work, dest)
                 (dest / "index.html").write_text(page(entry), encoding="utf-8")
                 print(f"Wrote demo/d/{name}/index.html and og.png", flush=True)
     except (ValueError, OSError, subprocess.SubprocessError) as error:

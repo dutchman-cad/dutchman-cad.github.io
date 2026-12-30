@@ -1,6 +1,12 @@
 [
   {
     "id": "robot-arm",
+    "card": {
+      "title": "Robot arm, live in your browser",
+      "line": "A Fusion assembly: 41 parts and 36 joints you can drive.",
+      "credit": "Robot arm by Adriaeik / fusion2URDF (MIT)",
+      "view": "front"
+    },
     "title": "Robot arm",
     "source_app": "Fusion",
     "what": "An assembly with joints you can drive. This conversion contains no part history or sketch constraints.",

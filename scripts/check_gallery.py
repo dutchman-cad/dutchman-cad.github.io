@@ -5,6 +5,8 @@ import struct
 import sys
 from pathlib import Path
 
+from check_page_cards import page_card_problems
+
 root = Path(__file__).resolve().parent.parent
 demo = root / "demo"
 entries = json.loads((demo / "gallery.json").read_text(encoding="utf-8"))
@@ -69,6 +71,7 @@ try:
         problems.append("demo/app/wasm-asset.json: url is not a web-<version> release asset")
 except (OSError, ValueError, KeyError):
     problems.append("no demo/app/wasm-asset.json")
+problems.extend(page_card_problems(root))
 for problem in problems:
     print(problem)
 print(f"{len(entries)} gallery entries, {len(problems)} problems")

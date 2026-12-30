@@ -40,13 +40,17 @@ On small screens (a viewport up to 700 px wide, or a touch screen up to 1000 px 
 
 ## Add a social card
 
-Add a `card` object with `title`, `line`, and `credit` strings to the design's gallery entry. Run `python3 scripts/make_design_cards.py` from the repository root with SolidCraft CLI and headless Chromium installed. For a download-only design, pass a local source, such as `--source voron-2-4=/path/to/voron-2-4r2.sc`; the source stays outside the site. Use `--snapshot <id>=/path/to/render.png` to reuse a render at least 1600 pixels in each dimension. Inspect `demo/d/<id>/og.png`, run `python3 scripts/check_gallery.py`, and share `/demo/d/<id>/`. The static page supplies the social tags and forwards visitors to the viewer. The gallery uses this link for designs with cards.
+Add a `card` object with `title`, `line`, and `credit` strings to the design's gallery entry. An optional `view` names the side to draw (`front`, `left`, and so on; the default is `iso`). Run `python3 scripts/make_design_cards.py` from the repository root with SolidCraft CLI, Node with Playwright, and headless Chromium installed; set `PLAYWRIGHT_MODULE` to Playwright's `index.mjs` if Node doesn't find it. Add `--only <id>` to draw one card and leave the others as they are. For a download-only design, pass a local source, such as `--source voron-2-4=/path/to/voron-2-4r2.sc`; the source stays outside the site. Use `--snapshot <id>=/path/to/render.png` to reuse a render at least 1600 pixels in each dimension. Inspect `demo/d/<id>/og.png`, run `python3 scripts/check_gallery.py`, and share `/demo/d/<id>/`. The static page supplies the social tags and forwards visitors to the viewer. The gallery uses this link for designs with cards.
+
+The same script draws the cards for `/contribute/` and `/donate/` (`--only contribute`, `--only donate`). Their text is in `PAGES` in the script, and the title comes from the page's `og:title`. Draw the card again after changing either.
+
+Every page about one thing needs its own card: an `og.png` beside its `index.html`, with the social tags that name it. `scripts/check_gallery.py` reports a page without one. The few pages that may go without are listed in `GENERAL_PICTURE` in `scripts/check_page_cards.py`.
 
 ## Current conversions
 
 All converted with Dutchman Convert 0.2.5 for SolidCraft 0.27.
 
-- Robot arm: Fusion assembly from [Adriaeik/fusion2URDF](https://github.com/Adriaeik/fusion2URDF) (`examples/Assem1_description/Assem1.f3z`), MIT; 41 parts and 36 drivable joints. This conversion contains no part history or sketch constraints.
+- Robot arm: Fusion assembly from [Adriaeik/fusion2URDF](https://github.com/Adriaeik/fusion2URDF) (`examples/Assem1_description/Assem1.f3z`), MIT; 41 parts and 36 drivable joints. This conversion contains no part history or sketch constraints. In the source file the arm hangs from its base; we turned the whole assembly by half a turn about X, so that it stands.
 - RailCore II 300ZL: Fusion assembly from [railcore/parts](https://github.com/railcore/parts), by J. Steve White and Tony Akens, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). 379 of 379 parts placed; 153 of 416 features editable. The entry credits the authors, links the source and licence, and says what changed (converted to SolidCraft; the design is unchanged).
 - Voron 2.4r2: Fusion assembly from [VoronDesign/Voron-2](https://github.com/VoronDesign/Voron-2), by Voron Design, [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html). 1,683 of 1,683 parts placed, each body in its own colour. The converted file is a GPL-3.0 derivative; it is too large for the browser viewer, so it goes up as a release asset (download only). Not affiliated with Voron Design.
 
