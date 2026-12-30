@@ -51,8 +51,8 @@
     "id": "voron-2-4",
     "title": "Voron 2.4r2",
     "source_app": "Fusion",
-    "what": "A complete 3D printer assembly of 1,683 parts, each body in the colour it has in the original.",
-    "stats": "1,683 of 1,683 parts placed · every body in its own colour",
+    "what": "A complete 3D printer assembly of 1,683 parts, each body in the color it has in the original.",
+    "stats": "1,683 of 1,683 parts placed · every body in its own color",
     "download": {
       "url": "https://github.com/dutchman-cad/dutchman-cad.github.io/releases/download/designs-2026-10-30/voron-2-4r2.sc",
       "size": "245 MB"

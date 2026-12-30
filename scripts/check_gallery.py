@@ -5,7 +5,7 @@ import struct
 import sys
 from pathlib import Path
 
-from check_page_cards import page_card_problems
+from check_page_cards import design_card_problems, page_card_problems
 
 root = Path(__file__).resolve().parent.parent
 demo = root / "demo"
@@ -71,6 +71,7 @@ try:
         problems.append("demo/app/wasm-asset.json: url is not a web-<version> release asset")
 except (OSError, ValueError, KeyError):
     problems.append("no demo/app/wasm-asset.json")
+problems.extend(design_card_problems(root, entries))
 problems.extend(page_card_problems(root))
 for problem in problems:
     print(problem)

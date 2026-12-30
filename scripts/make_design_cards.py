@@ -42,6 +42,13 @@ h1{position:absolute;left:60px;top:110px;width:570px;margin:0;font-size:58px;lin
 '''
 PLACE_LINE = '''document.querySelector('.line').style.top =
   (document.querySelector('h1').getBoundingClientRect().bottom + 54) + 'px';
+{
+  const [title, line, credit] = ['h1', '.line', '.credit'].map(name => document.querySelector(name));
+  if ([title, line, credit].some(text => text.scrollWidth > text.clientWidth)
+      || line.getBoundingClientRect().bottom + 12 > credit.getBoundingClientRect().top) {
+    throw new Error('The text does not fit on the card. Shorten the title, line, or credit.');
+  }
+}
 '''
 
 
@@ -162,7 +169,7 @@ def draw(chrome, name, markup, work, dest):
     driver = Path(__file__).with_name("card_shot.mjs")
     result = subprocess.run(["node", str(driver), chrome, art.as_uri(), str(output)], capture_output=True, text=True, timeout=120)
     if result.returncode or not output.is_file():
-        raise ValueError(f"{name}: the card was not drawn; check that Node finds Playwright (or set PLAYWRIGHT_MODULE)\n{result.stderr.strip()}")
+        raise ValueError(f"{name}: the card was not drawn. If Node doesn't find Playwright, set PLAYWRIGHT_MODULE to its index.mjs.\n{result.stderr.strip()}")
     dest.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(output, dest / "og.png")
 
@@ -185,8 +192,9 @@ def main():
     try:
         chrome = args.chromium or chromium_path()
         entries = json.loads((DEMO / "gallery.json").read_text(encoding="utf-8"))
-        known = {entry["id"] for entry in entries if "card" in entry} | set(PAGES)
-        if unknown := sorted(set(args.only) - known):
+        designs = {entry["id"] for entry in entries if "card" in entry}
+        known = designs | set(PAGES)
+        if unknown := sorted((set(args.only) - known) | ((set(sources) | set(snapshots)) - designs)):
             raise ValueError(f"no card for {', '.join(unknown)}; choose from {', '.join(sorted(known))}")
         for name in PAGES:
             if args.only and name not in args.only:
