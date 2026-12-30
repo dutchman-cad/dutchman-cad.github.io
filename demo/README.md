@@ -6,7 +6,7 @@ Serve the repository with a static HTTP server (for example, `python3 -m http.se
 
 Only publish designs whose licence allows redistribution. Credit the author and licence, and meet all licence conditions (including any required notices). Never use private designs, GrabCAD files, or volunteer-private files. Our public fixtures are CC0; that does not make unrelated designs public domain.
 
-Adding an entry requires one JSON object and two files:
+Adding an entry requires one JSON object, two files, and a social card (see below):
 
 1. Convert the permitted source into `demo/designs/<id>.sc`. Use `dutchman convert <source> -o demo/designs/<id>.sc --preset full --json` and read the verification and loss report. For editable-history examples, require verification status `verified`. Describe only the features and joints that survived, including relevant losses. Do not count hidden backup imports or structural tree nodes as editable history steps.
 2. Run `solidcraft-cli snapshot --in demo/designs/<id>.sc --out demo/thumbs/<id>.png --width 640 --height 400 --view iso --no-grid --no-axes`. Inspect the PNG; adjust `--view` or `--camera` and repeat if blank or poorly framed.
@@ -27,6 +27,11 @@ Adding an entry requires one JSON object and two files:
     "licence_link": "Optional: the licence text",
     "link": "https://example.org/public-source"
   },
+  "card": {
+    "title": "Design title, live in your browser",
+    "line": "One short line for the shared picture.",
+    "credit": "Design title by Author or project (CC0)"
+  },
   "notice": "Optional: a notice the licence requires, such as what changed",
   "hint": "Optional: what to try in the full app, and any conversion limitations."
 }
@@ -40,11 +45,11 @@ On small screens (a viewport up to 700 px wide, or a touch screen up to 1000 px 
 
 ## Add a social card
 
-Add a `card` object with `title`, `line`, and `credit` strings to the design's gallery entry. An optional `view` names the side to draw (`front`, `left`, and so on; the default is `iso`). Run `python3 scripts/make_design_cards.py` from the repository root with SolidCraft CLI, Node with Playwright, and headless Chromium installed; set `PLAYWRIGHT_MODULE` to Playwright's `index.mjs` if Node doesn't find it. Add `--only <id>` to draw one card and leave the others as they are. For a download-only design, pass a local source, such as `--source voron-2-4=/path/to/voron-2-4r2.sc`; the source stays outside the site. Use `--snapshot <id>=/path/to/render.png` to reuse a render at least 1600 pixels in each dimension. Inspect `demo/d/<id>/og.png`, run `python3 scripts/check_gallery.py`, and share `/demo/d/<id>/`. The static page supplies the social tags and forwards visitors to the viewer. The gallery uses this link for designs with cards.
+Every design needs a `card` object with `title`, `line`, and `credit` strings in its gallery entry. The credit names the same license as the entry's `credit`. The script stops if the text doesn't fit. Draw the card again after changing any of it: the check compares the page's text with the entry, but it can't read the picture. An optional `view` names the side to draw (`front`, `left`, and so on; the default is `iso`). Run `python3 scripts/make_design_cards.py` from the repository root with SolidCraft CLI, Node with Playwright, and headless Chromium installed; set `PLAYWRIGHT_MODULE` to Playwright's `index.mjs` if Node doesn't find it. Add `--only <id>` to draw one card and leave the others as they are. For a download-only design, pass a local source, such as `--source voron-2-4=/path/to/voron-2-4r2.sc`; the source stays outside the site. Use `--snapshot <id>=/path/to/render.png` to reuse a render at least 1600 pixels in each dimension. Inspect `demo/d/<id>/og.png`, run `python3 scripts/check_gallery.py`, and share `/demo/d/<id>/`. The static page supplies the social tags and forwards visitors to the viewer. The gallery uses this link.
 
 The same script draws the cards for `/contribute/` and `/donate/` (`--only contribute`, `--only donate`). Their text is in `PAGES` in the script, and the title comes from the page's `og:title`. Draw the card again after changing either.
 
-Every page about one thing needs its own card: an `og.png` beside its `index.html`, with the social tags that name it. `scripts/check_gallery.py` reports a page without one. The few pages that may go without are listed in `GENERAL_PICTURE` in `scripts/check_page_cards.py`.
+Every page about one thing needs its own card: an `og.png` beside its `index.html`, with the social tags that name it. A second page in the same folder needs `<page>-og.png`, drawn separately. A copy of another page's picture doesn't count. `scripts/check_gallery.py` reports a page without one. The few pages that may go without are listed in `GENERAL_PICTURE` in `scripts/check_page_cards.py`.
 
 ## Current conversions
 
