@@ -8,6 +8,10 @@
 // the download instead of mixing into the kept build. A new build changes this file, so the
 // browser installs the new worker, which keeps the whole new build before taking over.
 //
+// A large file (the app's wasm) is listed with the SHA-256 of each of its `parts` too, and is kept
+// part by part, so it is never in memory whole: Safari needed three times the file's size to keep it
+// in one piece, and a phone ended the page (#42290). `stored` puts the parts together again.
+//
 // A launch only ever starts a build whose every file is kept, so a half-downloaded update can't
 // break it. It asks for `build.json` (waiting at most NAVIGATE_TIMEOUT_MS): offline, slow or
 // unchanged, the kept build starts; when a new build is deployed, it is downloaded first
@@ -28,7 +32,7 @@
 // Unbuilt (VERSION "dev", as debug builds get it), the worker retires: it drops what a release
 // build kept and unregisters, so `trunk serve` after `trunk serve --release --no-autoreload`
 // shows the development build. Deploying this file unbuilt switches the worker off for everyone.
-/* @build */ const VERSION = "0.77.0-f766d7e41066d2f2", FILES = [{"file":"channel-storage.txt","sha256":"ddb9a0376068f8028c645b775315f7afd0e18e78a612cf81ef992b84696fc2ae","size":164},{"file":"compute-worker.js","sha256":"c1e261bde1d2c0d3b3350d9117cc728f8b85a4c9dab33309f101de486ed58dec","size":1536},{"file":"icons/256x256/io.tangencylabs.solidcraft.png","sha256":"71a3e492720571cf572faa51d86a7ff75e9d7dea0916142b51de835bf857c5af","size":21402},{"file":"icons/32x32/io.tangencylabs.solidcraft.png","sha256":"894552719c6bf8aa91f9d3ab3f1cb61836708f9ba00daf0324175ac82f16dfab","size":1615},{"file":"icons/512x512/io.tangencylabs.solidcraft.png","sha256":"84fde8ef270f5b32afa2d661749b4778a205e7df980dd67795c10f7f4a69e15d","size":48726},{"file":"index.html","sha256":"393138e00274182237d1578da8734dcb4c2ada0e7064acad20960c29397442ba","size":13747},{"file":"loading-6150d635c91d4634.css","sha256":"297f987838baf353b8a95499d06957dbcf5aba26208d286fd4ca9b5a58f988fe","size":1897},{"file":"manifest.webmanifest","sha256":"c278d7e32977c7402f3d2da72d09b7411b4760bb95642934a4dd3ebbc3cdff0c","size":617},{"file":"solidcraft-mark.svg","sha256":"b3ac4a59e32e5b40bb07c8c0be4593a0fb798452ba4b0da540060db0e7f61e94","size":1706},{"file":"solidcraft-web-1f1c6ca5d4cd0abb.js","sha256":"4b8dd24f8359890cca8181b1d19ca4488fadb92a4fb09def4eb65470706e6e60","size":208482},{"file":"solidcraft-web-1f1c6ca5d4cd0abb_bg.wasm","sha256":"c61538ec81f986ec19ce252422a4fc2d0e0e307199acee930717dac9603c5def","size":300845223}];
+/* @build */ const VERSION = "0.78.0-a103bd8bf27dfaf5", FILES = [{"file":"channel-storage.txt","sha256":"ddb9a0376068f8028c645b775315f7afd0e18e78a612cf81ef992b84696fc2ae","size":164},{"file":"compute-worker.js","sha256":"c1e261bde1d2c0d3b3350d9117cc728f8b85a4c9dab33309f101de486ed58dec","size":1536},{"file":"icons/256x256/io.tangencylabs.solidcraft.png","sha256":"71a3e492720571cf572faa51d86a7ff75e9d7dea0916142b51de835bf857c5af","size":21402},{"file":"icons/32x32/io.tangencylabs.solidcraft.png","sha256":"894552719c6bf8aa91f9d3ab3f1cb61836708f9ba00daf0324175ac82f16dfab","size":1615},{"file":"icons/512x512/io.tangencylabs.solidcraft.png","sha256":"84fde8ef270f5b32afa2d661749b4778a205e7df980dd67795c10f7f4a69e15d","size":48726},{"file":"index.html","sha256":"68059bb7456612e5706b7f1ba2e2dd51842b44f42c2c8804da379e83c780ee01","size":15500},{"file":"loading-6150d635c91d4634.css","sha256":"297f987838baf353b8a95499d06957dbcf5aba26208d286fd4ca9b5a58f988fe","size":1897},{"file":"manifest.webmanifest","sha256":"c278d7e32977c7402f3d2da72d09b7411b4760bb95642934a4dd3ebbc3cdff0c","size":617},{"file":"solidcraft-mark.svg","sha256":"b3ac4a59e32e5b40bb07c8c0be4593a0fb798452ba4b0da540060db0e7f61e94","size":1706},{"file":"solidcraft-web-73b7ebc98805b729.js","sha256":"61ce9b5079ffacfd5cbb4972750f56bbbba4c276f0cd79dd41ddf6f2579bbeee","size":208482},{"file":"solidcraft-web-73b7ebc98805b729_bg.wasm","part_size":16777216,"parts":["7c9d4d54e6a9ecf98a0fa886aa77fac0e0a7f8e6ac3fb6b14f6b77333ac21d9b","9be0db28a39859068d1bc8d51b89ebdd0f188b74f94285000e4ec8bddfafe50f","3b21c4335410fbc7c724f9fbbc2fde368bae593078b99bc22462722f91906234","6da8f72bd484f3b2fe1138b24539dac4d4f142af100f5b9d1b1d74071d4d6488","fc20a5fbb237fd2f16d001fb2404b687c3635287c2822e4566c98644eb11cc66","a4cd1ee96a4b4ef2ff8b2ce978ed0e8071578e26c68c45e27d37e964ab188ba5","8ff6f4a12348ce23c738678f3c23586fb6b65c7fe4dab2de7ddcdc97a8645068","82f2c5357fc13299f04f9afc0831c421d0b7397f35b485e3e1c2f2b03963e5c9","e935af9d89f56f210da4d1d3c5ed5f3cc3aa04604db4b758ef17fe995d23f888","be03e1c49462c9b909d4bda6d643a1273fe877e41ac6078c6e847f3f4f53a803","72b9a65f71a872d6f4961d0d26c714755c31ae016a1988fb146c56ef98923a5d","865a04f7e01e4ba0ad1e6cf4ff6e33b769a7cb2ea2df96b4eccb1b735ff3b88d","fbd893de2897f73e9b218f2cba1bdae3c5da51b720bc015edfd787e201f3e995","135103156e60b91a4e1d0b24d207b3af5c0a06c166103b61585bc2286d047e6b","b355d878f97873c8c2b1388563d34dfb932d11f6e839e8c467432e3fee12f090","7886053774c66da404b57fd0372d749214995b65ed1227b8f347fcaf3116d86e","3b710715fd6bfa8168b3492b5b81e7168e381fe7ae9f9b8a3a2e50223ce62d8a","1abe67ba978a723717db3c2fe969ef91028ee4dd69b5c3502bef37f9cd3976db","19296915ac07c955029292aacfde546282a4aea4b579d8772c5613d56c81e299"],"sha256":"416d78f838461a67639cedec829205caeb880152d9531e7ee10c8a9ad7ec4957","size":305999164}];
 const RETIRE = VERSION === "dev";
 
 const PATH = new URL(self.registration.scope).pathname;
@@ -64,13 +68,72 @@ const drop = (name, unwanted) =>
 
 const hex = (buffer) => Array.from(new Uint8Array(buffer), (b) => b.toString(16).padStart(2, "0")).join("");
 
-/** A file's bytes and headers, fetched with HTTP cache mode `mode`; fails unless they are this build's. */
-async function download(file, sha256, mode, signal) {
+/** The answer for a file, fetched with HTTP cache mode `mode`. */
+async function ask(file, mode, signal) {
   const response = await fetch(new Request(url(file), { cache: mode }), { signal });
   if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
+  return response;
+}
+
+/** A file's bytes and headers, fetched with HTTP cache mode `mode`; fails unless they are this build's. */
+async function download(file, sha256, mode, signal) {
+  const response = await ask(file, mode, signal);
   const body = await response.arrayBuffer();
   if (hex(await crypto.subtle.digest("SHA-256", body)) !== sha256) throw new Error(`${file}: not this build's`);
   return [body, response.headers];
+}
+
+/** Where part `i` of the file at `at` is kept (index.html writes the same entries). */
+const part = (at, i) => `${at}~part/${i}`;
+
+/** Keep a large file as it arrives, each part once its SHA-256 is this build's. */
+async function keepParts(cache, { file, parts, part_size: size }, response) {
+  const headers = { "Content-Type": response.headers.get("Content-Type") || "" };
+  const reader = response.body.getReader(), buffer = new Uint8Array(size);
+  let filled = 0, i = 0;
+  const put = async () => {
+    const bytes = buffer.subarray(0, filled);
+    if (hex(await crypto.subtle.digest("SHA-256", bytes)) !== parts[i]) throw new Error(`${file}: not this build's`);
+    await cache.put(part(url(file), i), new Response(bytes, { headers }));
+    i += 1;
+    filled = 0;
+  };
+  try {
+    for (let read = await reader.read(); !read.done; read = await reader.read()) {
+      for (let rest = read.value; rest.length; ) {
+        const some = rest.subarray(0, size - filled);
+        buffer.set(some, filled);
+        filled += some.length;
+        rest = rest.subarray(some.length);
+        if (filled === size) await put();
+      }
+    }
+    if (filled) await put();
+    if (i !== parts.length) throw new Error(`${file}: incomplete`);
+  } catch (error) {
+    reader.cancel().catch(() => {});
+    throw error;
+  }
+}
+
+/**
+ * The kept copy of `request`'s file in the cache `name`, its parts put together. Only a complete build
+ * has all of them. A `Blob`, not a stream: with a stream, `web-offline-test` met #14591 more often.
+ */
+async function stored(request, name) {
+  const kept = await caches.match(request, { cacheName: name, ignoreSearch: true });
+  if (kept) return kept;
+  const at = request.url.split(/[?#]/)[0];
+  const find = (i) => caches.match(part(at, i), { cacheName: name });
+  if (!(await find(0))) return undefined;
+  // In use while it is read: without a part that is deleted meanwhile, the file would look whole.
+  return using(name, async () => {
+    let next = await find(0), i = 0;
+    if (!next || !(await whole(name))) return undefined;
+    const headers = next.headers, parts = [];
+    for (; next; next = await find(++i)) parts.push(await next.blob());
+    return new Response(new Blob(parts), { headers });
+  });
 }
 
 /**
@@ -86,9 +149,16 @@ function keep(version, files) {
     if (await has(name, COMPLETE)) return name;
     const cancel = new AbortController();
     const results = await Promise.allSettled(
-      files.map(async ({ file, sha256 }) => {
+      files.map(async (listed) => {
+        const { file, sha256, parts } = listed;
         try {
           if (await cache.match(url(file))) return;
+          if (parts) {
+            // Parts are kept in order: with the last one, all are there.
+            if (await cache.match(part(url(file), parts.length - 1))) return;
+            const from = async (mode) => keepParts(cache, listed, await ask(file, mode, cancel.signal));
+            return await from("force-cache").catch(() => from("no-cache"));
+          }
           // The browser's HTTP cache first (the page has just loaded most files), which saves asking
           // the server. A copy only counts when its SHA-256 is this build's, so a stale one never mixes
           // builds; anything else is revalidated with the server (`no-cache`).
@@ -254,16 +324,15 @@ async function asset(event) {
   // A dedicated worker a page starts (the Forms compute worker, which runs the page's own wasm) gets
   // its files from the page's build too.
   if (event.request.destination === "worker" && event.resultingClientId && build) await started(event.resultingClientId, build).catch(() => {});
-  const options = { cacheName: build, ignoreSearch: true };
   if (build && build !== NETWORK) {
-    const kept = await caches.match(event.request, options);
+    const kept = await stored(event.request, build);
     if (kept) return kept;
   }
   // A worker whose page isn't known (a browser that doesn't say which worker a worker script
   // starts): this service worker's build's copy, else the network. The app's script is named after
   // its contents, so its copy is the page's own.
   if (!build && (await self.clients.get(event.clientId).catch(() => null))?.type === "worker") {
-    return (await caches.match(event.request, { cacheName: CACHE, ignoreSearch: true })) || fetch(event.request);
+    return (await stored(event.request, CACHE)) || fetch(event.request);
   }
   // A page whose build is not known, or whose build's copy is gone, would get another build's files
   // (a mixed page that never starts). It fails visibly instead: reloading starts a whole build.
