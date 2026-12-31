@@ -71,7 +71,7 @@ Two add-ins save the open design as a SolidCraft `.sc` file with its feature his
 - [Install guide](https://raw.githubusercontent.com/dutchman-cad/dutchman/main/docs/install.md): Desktop apps, release archives, command-line installation and included local guidance.
 - [Latest release](https://github.com/dutchman-cad/dutchman/releases/latest): Stable downloads and release notes.
 - [SolidCraft](https://solidcraft.io): The product in which to open and check converted designs.
-- [Discord](https://discord.gg/yTcseBEdeu): Ask questions, DM Dutchy privately, or type /volunteer for fixtures.
+- [Discord](https://dutchmancad.xyz/join/) (invite: https://discord.gg/yTcseBEdeu): Ask questions, DM Dutchy privately, or type /volunteer for fixtures.
 
 ## Use and report
 
