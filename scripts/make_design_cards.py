@@ -32,6 +32,9 @@ PAGES = {
     "donate": {
         "line": "If Dutchman has saved you time, a donation helps keep it going. Entirely voluntary.",
     },
+    "join": {
+        "line": "A file didn’t convert right? Send it here. Files that must stay private go to Dutchy, our bot, by DM.",
+    },
 }
 STYLE = '''html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f4f5f3;color:#1d2321;font-family:system-ui,sans-serif}
 .bar{position:absolute;inset:0 auto 0 0;width:14px;background:#1f6f5c}
